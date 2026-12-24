@@ -15,7 +15,7 @@ class DistrictController extends Controller
         return DistrictResource::collection(District::orderBy('code')->paginate(10));
     }
 
-    public function byCity(City $city)
+    public function indexByCity(City $city)
     {
         return DistrictResource::collection($city->districts()->orderBy('code')->paginate(10));
     }
@@ -48,5 +48,18 @@ class DistrictController extends Controller
         $district->delete();
 
         return response()->noContent();
+    }
+
+    public function restore(int $id)
+    {
+        $district = District::onlyTrashed()->findOrFail($id);
+
+        if (City::withTrashed()->whereKey($district->city_id)->whereNotNull('deleted_at')->exists()) {
+            return response()->json(['message' => 'City is deleted.'], 409);
+        }
+
+        $district->restore();
+
+        return new DistrictResource($district);
     }
 }

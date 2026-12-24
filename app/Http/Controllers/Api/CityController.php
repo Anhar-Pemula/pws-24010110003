@@ -15,7 +15,7 @@ class CityController extends Controller
         return CityResource::collection(City::orderBy('code')->paginate(10));
     }
 
-    public function byProvince(Province $province)
+    public function indexByProvince(Province $province)
     {
         return CityResource::collection($province->cities()->orderBy('code')->paginate(10));
     }
@@ -50,5 +50,21 @@ class CityController extends Controller
         $city->delete();
 
         return response()->noContent();
+    }
+
+    public function restore(int $id)
+    {
+        $city = City::onlyTrashed()->findOrFail($id);
+
+        $provinceDeleted = Province::withTrashed()
+            ->whereKey($city->province_id)
+            ->whereNotNull('deleted_at')
+            ->exists();
+
+        abort_if($provinceDeleted, 409, 'Province is deleted.');
+
+        $city->restore();
+
+        return new CityResource($city->fresh());
     }
 }
