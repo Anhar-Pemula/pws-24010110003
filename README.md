@@ -21,3 +21,36 @@
 - `PUT /api/districts/{district}` - Perbarui seluruh data kecamatan (`200` / `422`)
 - `PATCH /api/districts/{district}` - Perbarui sebagian data kecamatan (`200` / `422`)
 - `DELETE /api/districts/{district}` - Soft delete kecamatan (`204`)
+
+---
+
+## Tugas 3 - RBAC, Restore & Validasi Relasi Induk
+
+- **Tanggal Uji:** 24 Desember 2026
+- **Repository:** `https://github.com/Anhar-Pemula/pws-24010110003`
+- **Tenggat Pengumpulan:** Jumat, 25 Desember 2026 pukul 23.59 WITA
+
+### Tabel Hak Akses
+| Endpoint / Aksi | `user` | `operator` | `admin` |
+| :--- | :---: | :---: | :---: |
+| `GET /api/provinces`, `cities`, `districts` | Ya | Ya | Ya |
+| `POST /api/cities` & `DELETE /api/cities/{id}` | 403 | Ya | Ya |
+| `POST /api/provinces` | 403 | 403 | Ya |
+| `POST /api/cities/{id}/restore` | 403 | 403 | Ya |
+| `POST /api/districts/{id}/restore` | 403 | 403 | Ya |
+
+### Endpoint Restore Tambahan
+- `POST /api/cities/{id}/restore` - Pulihkan kota soft-deleted (`200` jika berhasil, `403` untuk non-admin, `404` jika aktif/tidak ditemukan, `409` jika induk `province` masih soft-deleted)
+- `POST /api/districts/{id}/restore` - Pulihkan kecamatan soft-deleted (`200` jika berhasil, `403` untuk non-admin, `404` jika aktif/tidak ditemukan)
+
+### Contoh Respons Restore Berhasil (`200 OK`)
+```json
+{
+  "data": {
+    "id": 5,
+    "province_id": 2,
+    "code": "53.99",
+    "name": "Kota Uji Operator",
+    "deleted_at": null
+  }
+}
