@@ -54,3 +54,14 @@
     "deleted_at": null
   }
 }
+
+## Tugas 4
+
+### Contoh Audit Log (`city.updated`)
+```json
+{"message":"city.updated","context":{"user_id":2,"id":1,"changes":{"name":{"old":"Mataram","new":"Kota Mataram"}}},"level":200,"level_name":"INFO","channel":"audit","datetime":"2026-12-31T15:00:00.000000+00:00","extra":{"request_id":"req-sample-001"}}
+```
+
+### Hasil `php artisan test`
+- Total: 18 passed (35 assertions), termasuk 16 feature test baru (`CityApiTest`, `DistrictApiTest`, `RestoreTest`, `AuditLogTest`).
+![Hasil php artisan test](docs/tugas4.png)
